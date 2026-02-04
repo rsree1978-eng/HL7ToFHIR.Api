@@ -1,25 +1,28 @@
-var builder = WebApplication.CreateBuilder(args);
+﻿var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new()
+    {
+        Title = "HL7 ↔ FHIR Bidirectional Mapper API",
+        Version = "v1",
+        Description = "HL7 v2 ↔ FHIR R4 conversion using .NET 8 and NHapi"
+    });
+});
+
+builder.Services.AddSingleton<IHl7ParserService, Hl7ParserService>();
+builder.Services.AddSingleton<IFhirMappingService, FhirMappingService>();
+builder.Services.AddSingleton<IFhirToHl7Service, FhirToHl7Service>();
+
 
 var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
 app.MapControllers();
-
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "HL7 ↔ FHIR API v1");
+    options.RoutePrefix = "swagger"; // http://localhost:5000/swagger
+});
 app.Run();
